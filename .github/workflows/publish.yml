@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  issues: write
 
 jobs:
   publish:
@@ -53,10 +54,27 @@ jobs:
           if npm view "dsh-toolkit@$version" version >/dev/null 2>&1; then
             echo "already published: dsh-toolkit@$version"
           else
-            npm publish --provenance --access public
+            if ! npm publish --provenance --access public > /tmp/toolkit-publish.log 2>&1; then
+              cat /tmp/toolkit-publish.log
+              exit 1
+            fi
+            cat /tmp/toolkit-publish.log
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Report bundle publication failure details
+        if: failure()
+        run: |
+          {
+            echo "Bundle publication failed. Last 120 lines:"
+            echo '```'
+            if [ -f /tmp/toolkit-publish.log ]; then tail -n 120 /tmp/toolkit-publish.log; else echo '(no publish log captured)'; fi
+            echo '```'
+          } > /tmp/toolkit-failure-body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "dsh-toolkit publish failure ${GITHUB_RUN_ID}" --body-file /tmp/toolkit-failure-body.md
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Deprecate the legacy npm packages
         run: |
