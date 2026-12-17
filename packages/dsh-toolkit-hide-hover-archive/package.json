@@ -1,0 +1,54 @@
+{
+  "name": "dsh-toolkit-hide-hover-archive",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Removes the Session row hover archive button while keeping the action in the row menu.",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "author": {
+    "name": "zlipeng"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zlipeng/dsh-toolkit.git",
+    "directory": "packages/dsh-toolkit-hide-hover-archive"
+  },
+  "homepage": "https://github.com/zlipeng/dsh-toolkit/tree/main/packages/dsh-toolkit-hide-hover-archive#readme",
+  "bugs": {
+    "url": "https://github.com/zlipeng/dsh-toolkit/issues"
+  }
+}

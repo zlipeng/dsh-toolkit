@@ -1,0 +1,7 @@
+- insert:
+    - id: toolkit-pinned-sessions
+      name: dsh-toolkit-pinned-sessions
+    - id: toolkit-hide-hover-archive
+      name: dsh-toolkit-hide-hover-archive
+    - id: toolkit-opencode-go-header
+      name: dsh-toolkit-opencode-go-header

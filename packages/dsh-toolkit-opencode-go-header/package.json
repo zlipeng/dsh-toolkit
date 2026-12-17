@@ -1,0 +1,45 @@
+{
+  "name": "dsh-toolkit-opencode-go-header",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Adds the per-conversation x-opencode-session header to OpenCode Go inference requests.",
+  "license": "MIT",
+  "author": {
+    "name": "zlipeng"
+  },
+  "homepage": "https://github.com/zlipeng/dsh-toolkit/tree/main/packages/dsh-toolkit-opencode-go-header#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zlipeng/dsh-toolkit.git",
+    "directory": "packages/dsh-toolkit-opencode-go-header"
+  },
+  "bugs": {
+    "url": "https://github.com/zlipeng/dsh-toolkit/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "opencode",
+    "opencode-go",
+    "pi-ai"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

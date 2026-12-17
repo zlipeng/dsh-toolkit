@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode session header",
+    "description": "Adds the per-conversation x-opencode-session header to OpenCode Go inference requests so the gateway can route them."
+  }
+}

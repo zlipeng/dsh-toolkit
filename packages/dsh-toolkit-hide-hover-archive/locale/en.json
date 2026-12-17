@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide hover archive button",
+    "description": "Removes the archive and unarchive quick buttons from Session row hover while keeping both actions in the row's ... menu. Disable the plugin to restore the buttons."
+  }
+}

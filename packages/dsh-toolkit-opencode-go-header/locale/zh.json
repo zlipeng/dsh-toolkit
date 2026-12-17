@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode 会话头",
+    "description": "为 OpenCode Go 推理请求补上每会话的 x-opencode-session 头，让网关正常路由。"
+  }
+}

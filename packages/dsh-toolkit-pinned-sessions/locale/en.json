@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Pinned sessions bar",
+    "description": "Adds a collapsible pinned-sessions bar above the Workspace section. It gathers pinned sessions from every workspace, and offers an optional switch to hide the sidebar More button."
+  }
+}

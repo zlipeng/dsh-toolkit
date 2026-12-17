@@ -1,0 +1,55 @@
+{
+  "name": "dsh-toolkit-pinned-sessions",
+  "version": "0.1.0",
+  "description": "A collapsible sidebar bar that gathers pinned sessions across workspaces in DeepSeek Harness.",
+  "license": "MIT",
+  "author": {
+    "name": "zlipeng"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zlipeng/dsh-toolkit.git",
+    "directory": "packages/dsh-toolkit-pinned-sessions"
+  },
+  "homepage": "https://github.com/zlipeng/dsh-toolkit/tree/main/packages/dsh-toolkit-pinned-sessions#readme",
+  "bugs": {
+    "url": "https://github.com/zlipeng/dsh-toolkit/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

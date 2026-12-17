@@ -1,0 +1,53 @@
+name: publish
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify the tag matches every package version
+        run: node scripts/validate-release.mjs
+
+      - name: Test
+        run: npm test
+
+      - name: Publish the three feature packages with provenance
+        run: |
+          set -euo pipefail
+          for dir in \
+            packages/dsh-toolkit-pinned-sessions \
+            packages/dsh-toolkit-hide-hover-archive \
+            packages/dsh-toolkit-opencode-go-header; do
+            (cd "$dir" && npm publish --provenance --access public)
+          done
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish the toolkit bundle with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Deprecate the legacy npm packages
+        run: |
+          npm deprecate dsh-global-pinned-sessions "Moved to dsh-toolkit. Install dsh-toolkit instead." || echo "::warning::could not deprecate dsh-global-pinned-sessions"
+          npm deprecate dsh-opencode-go-header "Moved to dsh-toolkit. Install dsh-toolkit instead." || echo "::warning::could not deprecate dsh-opencode-go-header"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
