@@ -2,7 +2,7 @@
 
 中文 | [English](#english)
 
-`dsh-toolkit` 套件中的置顶会话功能。请安装 `dsh-toolkit`；本包作为套件的 `toolkit-pinned-sessions` 行随套件安装。
+`@leo.zheng/dsh-toolkit` 套件中的置顶会话功能。请安装 `@leo.zheng/dsh-toolkit`；本包作为套件的 `toolkit-pinned-sessions` 行随套件安装。
 
 ## 功能
 
@@ -22,7 +22,7 @@
 
 ## 安装
 
-- 在 DSH 的 **Plugins → Add plugin** 中填写 `dsh-toolkit`；
+- 在 DSH 的 **Plugins → Add plugin** 中填写 `@leo.zheng/dsh-toolkit`；
 - 安装后，在 **Plugins → DSH 工具集** 中可单独启用/停用 `toolkit-pinned-sessions` 行。
 
 ## 兼容性
@@ -36,7 +36,7 @@
 <a id="english"></a>
 ## English
 
-The pinned-sessions feature of `dsh-toolkit`. Install `dsh-toolkit`; this module ships as the bundle's `toolkit-pinned-sessions` row.
+The pinned-sessions feature of `@leo.zheng/dsh-toolkit`. Install `@leo.zheng/dsh-toolkit`; this module ships as the bundle's `toolkit-pinned-sessions` row.
 
 ### Features
 
@@ -56,7 +56,7 @@ This hides the sidebar's “More” button; its “Browse more plugins” and �
 
 ### Install
 
-- In DSH, open **Plugins → Add plugin** and enter `dsh-toolkit`.
+- In DSH, open **Plugins → Add plugin** and enter `@leo.zheng/dsh-toolkit`.
 - After installation, enable or disable the `toolkit-pinned-sessions` row in **Plugins → DSH toolkit**.
 
 ### Compatibility

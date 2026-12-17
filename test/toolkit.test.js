@@ -16,7 +16,7 @@ const FEATURES = [
 
 test('the bundle declares the three feature packages at the same version', () => {
   const root = readJson('package.json')
-  assert.equal(root.name, 'dsh-toolkit')
+  assert.equal(root.name, '@leo.zheng/dsh-toolkit')
   assert.equal(root.dsh.bundle.patch, './cordis.patch.yml')
   assert.deepEqual(Object.keys(root.dependencies).sort(), FEATURES.map(f => f.pkg).sort())
   for (const feature of FEATURES) {

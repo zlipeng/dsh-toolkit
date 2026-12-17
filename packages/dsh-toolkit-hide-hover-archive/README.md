@@ -1,6 +1,6 @@
 # dsh-toolkit-hide-hover-archive
 
-`dsh-toolkit` 套件中的隐藏悬停归档按钮功能。请安装 `dsh-toolkit`；本包随套件作为 `toolkit-hide-hover-archive` 行安装。
+`@leo.zheng/dsh-toolkit` 套件中的隐藏悬停归档按钮功能。请安装 `@leo.zheng/dsh-toolkit`；本包随套件作为 `toolkit-hide-hover-archive` 行安装。
 
 让 DSH 的 Session 行悬停操作区不再显示归档按钮，归档与取消归档仍留在该行的 `...` 菜单里。
 
@@ -17,7 +17,7 @@ Session 行悬停时，归档按钮出现在 `...` 菜单与置顶按钮之间�
 
 ## 安装
 
-在 DSH 的 **Plugins → Add plugin** 中填写 `dsh-toolkit`。安装后，可在 **Plugins → DSH 工具集** 中单独启用/停用 `toolkit-hide-hover-archive` 行。
+在 DSH 的 **Plugins → Add plugin** 中填写 `@leo.zheng/dsh-toolkit`。安装后，可在 **Plugins → DSH 工具集** 中单独启用/停用 `toolkit-hide-hover-archive` 行。
 
 ## 兼容性
 

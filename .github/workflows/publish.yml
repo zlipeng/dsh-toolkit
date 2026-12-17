@@ -51,8 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
-          if npm view "dsh-toolkit@$version" version >/dev/null 2>&1; then
-            echo "already published: dsh-toolkit@$version"
+          if npm view "@leo.zheng/dsh-toolkit@$version" version >/dev/null 2>&1; then
+            echo "already published: @leo.zheng/dsh-toolkit@$version"
           else
             if ! npm publish --provenance --access public > /tmp/toolkit-publish.log 2>&1; then
               cat /tmp/toolkit-publish.log
@@ -78,7 +78,7 @@ jobs:
 
       - name: Deprecate the legacy npm packages
         run: |
-          npm deprecate dsh-global-pinned-sessions "Moved to dsh-toolkit. Install dsh-toolkit instead." || echo "::warning::could not deprecate dsh-global-pinned-sessions"
-          npm deprecate dsh-opencode-go-header "Moved to dsh-toolkit. Install dsh-toolkit instead." || echo "::warning::could not deprecate dsh-opencode-go-header"
+          npm deprecate dsh-global-pinned-sessions "Moved to @leo.zheng/dsh-toolkit. Install @leo.zheng/dsh-toolkit instead." || echo "::warning::could not deprecate dsh-global-pinned-sessions"
+          npm deprecate dsh-opencode-go-header "Moved to @leo.zheng/dsh-toolkit. Install @leo.zheng/dsh-toolkit instead." || echo "::warning::could not deprecate dsh-opencode-go-header"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

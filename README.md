@@ -2,7 +2,7 @@
 
 中文 | [English](#english)
 
-一个 DeepSeek Harness 插件套件：安装一次 `dsh-toolkit`，插件页会出现三条独立功能行，每行可单独启用/停用。
+一个 DeepSeek Harness 插件套件：安装一次 `@leo.zheng/dsh-toolkit`，插件页会出现三条独立功能行，每行可单独启用/停用。
 
 ## 包含的功能
 
@@ -14,15 +14,15 @@
 
 ## 安装
 
-在 DSH 的 **Plugins → Add plugin** 中填写 `dsh-toolkit`。安装套件会一并安装三个功能子包，不需要单独安装它们。
+在 DSH 的 **Plugins → Add plugin** 中填写 `@leo.zheng/dsh-toolkit`。安装套件会一并安装三个功能子包，不需要单独安装它们。
 
 安装后，在 **Plugins → DSH 工具集** 中可以看到三条插件行，各自带启用开关；置顶会话行的配置里还有“隐藏‘更多’按钮”开关。
 
 ## 从旧插件迁移
 
-- 旧的 `dsh-global-pinned-sessions` 和 `dsh-opencode-go-header` npm 包已标记 deprecated，请改用 `dsh-toolkit`。
+- 旧的 `dsh-global-pinned-sessions` 和 `dsh-opencode-go-header` npm 包已标记 deprecated，请改用 `@leo.zheng/dsh-toolkit`。
 - `dsh-hide-hover-archive` 没有发布到 npm；它现在也作为套件的 `toolkit-hide-hover-archive` 行提供。
-- 请先禁用或卸载旧插件，再安装 `dsh-toolkit`，避免同一功能重复注册。
+- 请先禁用或卸载旧插件，再安装 `@leo.zheng/dsh-toolkit`，避免同一功能重复注册。
 
 ## 开发
 
@@ -45,7 +45,7 @@ cordis.patch.yml     # 套件插入的三条插件行
 <a id="english"></a>
 ## English
 
-A bundle of DeepSeek Harness enhancements. Install `dsh-toolkit` once and the Plugins page shows three independent feature rows, each with its own enable switch.
+A bundle of DeepSeek Harness enhancements. Install `@leo.zheng/dsh-toolkit` once and the Plugins page shows three independent feature rows, each with its own enable switch.
 
 ### Included features
 
@@ -57,15 +57,15 @@ A bundle of DeepSeek Harness enhancements. Install `dsh-toolkit` once and the Pl
 
 ### Install
 
-In DSH, open **Plugins → Add plugin** and enter `dsh-toolkit`. Installing the bundle also installs the three feature packages; they do not need to be installed separately.
+In DSH, open **Plugins → Add plugin** and enter `@leo.zheng/dsh-toolkit`. Installing the bundle also installs the three feature packages; they do not need to be installed separately.
 
 After installation, **Plugins → DSH toolkit** lists the three rows with individual enable switches. The pinned-sessions row's configuration also contains the “Hide the More button” switch.
 
 ### Migrating from the old plugins
 
-- The old `dsh-global-pinned-sessions` and `dsh-opencode-go-header` npm packages are deprecated; use `dsh-toolkit` instead.
+- The old `dsh-global-pinned-sessions` and `dsh-opencode-go-header` npm packages are deprecated; use `@leo.zheng/dsh-toolkit` instead.
 - `dsh-hide-hover-archive` was never published to npm. It is now available as the bundle's `toolkit-hide-hover-archive` row.
-- Disable or uninstall the old plugins before installing `dsh-toolkit` to avoid registering the same feature twice.
+- Disable or uninstall the old plugins before installing `@leo.zheng/dsh-toolkit` to avoid registering the same feature twice.
 
 ### Development
 

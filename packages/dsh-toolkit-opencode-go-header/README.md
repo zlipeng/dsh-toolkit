@@ -1,6 +1,6 @@
 # dsh-toolkit-opencode-go-header
 
-Part of `dsh-toolkit`. Install the toolkit; this module ships as the bundle's `toolkit-opencode-go-header` row.
+Part of `@leo.zheng/dsh-toolkit`. Install the toolkit; this module ships as the bundle's `toolkit-opencode-go-header` row.
 
 A DeepSeek Harness plugin that adds the `x-opencode-session` header to OpenCode Go inference requests.
 
@@ -20,8 +20,8 @@ session id.
 
 ## Install
 
-Install the `dsh-toolkit` bundle from npm through **Plugins → Add plugin**
-(`dsh-toolkit`). This module is the bundle's `toolkit-opencode-go-header` row
+Install the `@leo.zheng/dsh-toolkit` bundle from npm through **Plugins → Add plugin**
+(`@leo.zheng/dsh-toolkit`). This module is the bundle's `toolkit-opencode-go-header` row
 and can be enabled or disabled on the bundle's page in Plugins.
 
 ## Route configuration
