@@ -9,14 +9,14 @@
 | 插件行 | 功能 | 文档 |
 | --- | --- | --- |
 | `toolkit-pinned-sessions` | 全局置顶会话栏：跨工作区汇总、折叠、状态指示，点击时自动展开并定位到所属工作区 | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-toolkit-pinned-sessions/README.md) |
-| `toolkit-ui-tweaks` | **UI 优化**：侧栏控制面板，可切换隐藏悬停归档按钮（默认开启）与隐藏侧栏“更多”按钮（默认关闭） | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-ui-tweaks/README.md) |
+| `toolkit-ui-tweaks` | **UI 优化**：侧栏控制面板，可切换隐藏悬停归档按钮（默认开启）、隐藏侧栏“更多”按钮（默认关闭）与目标文本悬停提示（默认开启） | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-ui-tweaks/README.md) |
 | `toolkit-opencode-go-header` | 为 OpenCode Go 推理请求补上每会话的 `x-opencode-session` 请求头 | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-toolkit-opencode-go-header/README.md) |
 
 ## 安装
 
 在 DSH 的 **Plugins → Add plugin** 中填写 `@leo.zheng/dsh-toolkit`。安装套件会一并安装三个功能子包，不需要单独安装它们。
 
-安装后，在 **Plugins → DSH 工具集** 中可以看到三条插件行，各自带启用开关；两个界面调整的开关与后续 UI 功能统一放在侧栏 **UI 优化** 控制面板中。
+安装后，在 **Plugins → DSH 工具集** 中可以看到三条插件行，各自带启用开关；各项界面调整的开关与后续 UI 功能统一放在侧栏 **UI 优化** 控制面板中。
 
 ## 从旧插件迁移
 
@@ -53,14 +53,14 @@ A bundle of DeepSeek Harness enhancements. Install `@leo.zheng/dsh-toolkit` once
 | Plugin row | Feature | Docs |
 | --- | --- | --- |
 | `toolkit-pinned-sessions` | Global pinned sessions bar: cross-workspace collection, collapse, status indicators, and automatic reveal of the owning workspace on row click | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-toolkit-pinned-sessions/README.md) |
-| `toolkit-ui-tweaks` | **UI tweaks**: a sidebar control panel toggling the hidden hover archive button (on by default) and the hidden sidebar More button (off by default) | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-ui-tweaks/README.md) |
+| `toolkit-ui-tweaks` | **UI tweaks**: a sidebar control panel toggling the hidden hover archive button (on by default), the hidden sidebar More button (off by default), and a goal-text hover tooltip (on by default) | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-ui-tweaks/README.md) |
 | `toolkit-opencode-go-header` | Adds the per-conversation `x-opencode-session` header to OpenCode Go inference requests | [README](https://github.com/zlipeng/dsh-toolkit/blob/main/packages/dsh-toolkit-opencode-go-header/README.md) |
 
 ### Install
 
 In DSH, open **Plugins → Add plugin** and enter `@leo.zheng/dsh-toolkit`. Installing the bundle also installs the three feature packages; they do not need to be installed separately.
 
-After installation, **Plugins → DSH toolkit** lists the three rows with individual enable switches. The switches for both interface adjustments, along with future UI features, live in the sidebar's **UI tweaks** control panel.
+After installation, **Plugins → DSH toolkit** lists the three rows with individual enable switches. The switches for the interface adjustments, along with future UI features, live in the sidebar's **UI tweaks** control panel.
 
 ### Migrating from the old plugins
 

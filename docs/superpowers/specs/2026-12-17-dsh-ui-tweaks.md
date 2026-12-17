@@ -15,7 +15,7 @@
 - 目录：`packages/dsh-ui-tweaks`
 - npm 包名：`@leo.zheng/dsh-ui-tweaks`（裸名 `dsh-ui-tweaks` 已被 npm 上其他包占用）
 - 行 id：`toolkit-ui-tweaks`；显示名：**UI 优化** / **UI tweaks**
-- 默认值：`hideHoverArchive = true`，`hideMore = false`
+- 默认值：`hideHoverArchive = true`，`hideMore = false`，`goalTooltip = true`（增补功能）
 - 控制面板是唯一配置入口，不再为这个子包注册 `plugins.row.config` 配置页
 
 ## 包结构
@@ -24,7 +24,7 @@
 packages/dsh-ui-tweaks/
   index.js          Host 半：声明 Config，apply 为空
   config.js         defineConfig(z) 与 DEFAULT_CONFIG
-  client.js         Client 半：面板、两个功能的安装逻辑
+  client.js         Client 半：面板与各界面调整功能的安装逻辑
   locale/{zh,en}.json   插件页卡片与面板文字的本地化标题
   icon.svg          插件页图标
   test/client.test.js
@@ -38,15 +38,16 @@ packages/dsh-ui-tweaks/
 `config.js` 导出：
 
 ```js
-DEFAULT_CONFIG = { hideHoverArchive: true, hideMore: false }
+DEFAULT_CONFIG = { hideHoverArchive: true, hideMore: false, goalTooltip: true }
 defineConfig(z) => z.object({
   hideHoverArchive: z.boolean().default(true).volatile(),
   hideMore: z.boolean().default(false).volatile(),
+  goalTooltip: z.boolean().default(true).volatile(),
 })
 ```
 
 `index.js` 复用 `dsh-toolkit-pinned-sessions` 的 schemastery 解析回退写法，然后
-`export const Config = defineConfig(z)`。`.volatile()` 让 `dsh-settings` 暴露这两个字段并把值同步到 Client。
+`export const Config = defineConfig(z)`。`.volatile()` 让 `dsh-settings` 暴露这些字段并把值同步到 Client。
 插件行 id `toolkit-ui-tweaks` 同时也是 settings namespace。
 
 ## Client 结构
@@ -100,6 +101,26 @@ defineConfig(z) => z.object({
   - 写入使用 `ConfigForm.set`，接受后 form 快照更新驱动界面；失败显示 `role="alert"` 并保持原值。
 - i18n：`ctx.locale.register(NS, { zh, en })`，`const t = ctx.locale.bind(NS)`；中英字典 key 集合一致。
 
+## 增补：目标文本悬停提示（`goalTooltip`）
+
+- Host `goalTooltip` 布尔字段默认开启；Client `FEATURES` 新增同 id 项，分组 `group.goal`，面板自动出现卡片与开关。
+- 目标来自 DSH 内置 `dsh-client-ui-goal` 的 `GoalBar`：根节点 `data-goal-bar`，目标文本是 row 内第二个
+  非 SVG、非 `role="alert"` 的直接子 `span`。该组件没有可供目标文本使用的 slot，因此在 `dsh-ui-tweaks` 中
+  用 DOM 增强实现，不修改 React 树，也不依赖 CSS 模块类名。
+- 截断判定：`objective.clientWidth > 0 && objective.scrollWidth > objective.clientWidth + 1`。
+  只有截断时才给目标 `tabindex="0"` 并在悬停 500ms 后显示完整内容；短文本不触发。
+- 浮层：body 级 portal `.dsh-uit-goal-tip`，使用 `--dsw-alias-hovercard-bg` / `--dsw-alias-hovercard-label-primary`
+  / `--dsw-radius-lg` / `--dsw-shadow-lv3` 的深色卡片样式，宽度上限 `min(420px, 100vw - 24px)`，
+  `pre-wrap` 换行，最高 `calc(100vh - 24px)` 并可在浮层内滚动；优先放在目标下方，下方空间不足翻到上方，
+  左右与上下边距各 12px，间距 8px。
+- 交互：`document` 事件委托处理 `pointerover` / `pointerout` / `pointermove` / `focusin` / `focusout` /
+  `keydown` / `scroll`，`window` 处理 `resize` 与 `blur`；离开目标有 500ms 宽限，且浮层显示期间用指针坐标
+  判断是否已移入卡片，从而允许指针移入浮层查看滚动内容；移出浮层收起；Esc、页面滚动、窗口失焦收起。
+  编辑状态没有完整目标 span，不触发。
+- 生命周期：初始扫描，`MutationObserver` 监听 body 的 `childList` 子树以发现新增目标栏，窗口 resize 重扫；
+  变化时同步截断状态对应的 `tabindex` 和标记 `data-dsh-ui-tweaks-goal-focusable`。
+  功能关闭或卸载时移除全部监听、observer、焦点标记与浮层；重新开启重新安装。
+
 ## pinned-sessions 清理
 
 - `index.js` 去掉 `Config`、schemastery 导入，只保留空的 `apply()`。
@@ -124,3 +145,5 @@ defineConfig(z) => z.object({
   面板概览与开关、写入成功/失败/禁用态、清理恢复默认）。
 - 本地 DSH profile 临时安装本次改动后验证：插件页出现 `UI 优化` 行，侧栏出现 `UI 优化` 入口并打开面板；
   两个开关切换即时生效且可持久化；禁用该行后悬停归档按钮和“更多”菜单恢复；验证后恢复 npm 版本或留待发布后更新。
+- 增补 `goalTooltip` 后新增控制器测试：配置默认值、词典 key、目标定位与浮层定位、截断焦点同步、动态目标栏发现、
+  500ms 悬停延迟与短文本不显示、离开收起、键盘聚焦、Esc、scroll 与切换清理；全量 `npm test` 通过。

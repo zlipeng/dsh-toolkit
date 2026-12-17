@@ -2,7 +2,7 @@
   "name": "@leo.zheng/dsh-ui-tweaks",
   "version": "0.1.0",
   "type": "module",
-  "description": "UI tweaks for DeepSeek Harness: a sidebar control panel toggling the hidden hover archive button and hidden More button.",
+  "description": "UI tweaks for DeepSeek Harness: a sidebar control panel for hiding the hover archive and More buttons, plus a full-text tooltip for truncated goal objectives.",
   "license": "MIT",
   "keywords": [
     "dsh",

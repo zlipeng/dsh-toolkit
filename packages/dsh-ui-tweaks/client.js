@@ -11,6 +11,12 @@ window.__ModuleLoader__.load({
     const ARCHIVE_SLOT = 'sidebar.workspaces.session.row.action'
     const STYLE_ATTR = 'data-dsh-ui-tweaks-style'
     const HIDE_MORE_ATTR = 'data-dsh-ui-tweaks-hide-more'
+    const GOAL_BAR_SELECTOR = '[data-goal-bar]'
+    const GOAL_TIP_ATTR = 'data-dsh-ui-tweaks-goal-tip'
+    const GOAL_FOCUS_ATTR = 'data-dsh-ui-tweaks-goal-focusable'
+    const GOAL_TIP_ID = 'dsh-ui-tweaks-goal-tip'
+    const GOAL_SHOW_DELAY_MS = 500
+    const GOAL_HIDE_DELAY_MS = 500
 
     const zh = {
       'panel.title': 'UI 优化',
@@ -23,6 +29,7 @@ window.__ModuleLoader__.load({
       'section.count': '共 {n} 项',
       'group.sessions': '会话列表',
       'group.sidebar': '侧栏',
+      'group.goal': '目标栏',
       'status.synced': '已同步',
       'status.loading': '正在加载配置…',
       'status.readonly': '配置只读',
@@ -36,6 +43,8 @@ window.__ModuleLoader__.load({
       'feature.hideHoverArchive.description': '移除 Session 行悬停时显示的归档与取消归档快捷按钮，归档操作仍保留在行的 ... 菜单中。',
       'feature.hideMore.title': '隐藏“更多”按钮',
       'feature.hideMore.description': '隐藏侧栏导航中的“更多”按钮；其中的“浏览更多插件”与“创建你的插件”也会一并不可用。',
+      'feature.goalTooltip.title': '目标文本悬停提示',
+      'feature.goalTooltip.description': '当目标栏中的目标文本被截断时，悬停或聚焦即可在深色提示卡中查看完整内容。',
     }
 
     const en = {
@@ -49,6 +58,7 @@ window.__ModuleLoader__.load({
       'section.count': '{n} available',
       'group.sessions': 'Session list',
       'group.sidebar': 'Sidebar',
+      'group.goal': 'Goal bar',
       'status.synced': 'Synced',
       'status.loading': 'Loading configuration…',
       'status.readonly': 'Configuration is read-only',
@@ -62,11 +72,42 @@ window.__ModuleLoader__.load({
       'feature.hideHoverArchive.description': 'Removes the archive and unarchive quick buttons shown when hovering a Session row; archiving stays available in the row’s ... menu.',
       'feature.hideMore.title': 'Hide More button',
       'feature.hideMore.description': 'Hides the More button in the sidebar navigation. Its “Browse more plugins” and “Create your plugin” actions also become unavailable.',
+      'feature.goalTooltip.title': 'Goal text hover tooltip',
+      'feature.goalTooltip.description': 'When the goal bar truncates the objective, hover or focus it to read the full text in a dark tooltip card.',
     }
 
     const STYLE = `
 [data-dsh-ui-tweaks-hide-more] [data-sidebar-scrollport] nav button[aria-haspopup="menu"] {
   display: none !important;
+}
+.dsh-uit-goal-tip {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px;
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-hovercard-bg, #2b3038);
+  color: var(--dsw-alias-hovercard-label-primary, #ffffff);
+  box-shadow: var(--dsw-shadow-lv3, 0 8px 24px rgb(0 0 0 / 0.28));
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  animation: dsh-uit-goal-tip-in 150ms var(--ds-ease-in-out, ease-out);
+}
+.dsh-uit-goal-tip[hidden] { display: none; }
+@keyframes dsh-uit-goal-tip-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsh-uit-goal-tip { animation: none; }
 }
 .dsh-uit-page {
   box-sizing: border-box;
@@ -185,6 +226,23 @@ window.__ModuleLoader__.load({
       h('circle', { cx: '19', cy: '12', r: '1.7' }))
     }
 
+    function GoalTooltipIcon({ size = 20 }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.7,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+        focusable: 'false',
+      },
+      h('path', { d: 'M4.5 5.5h15v10.5h-9L6 19.5V16H4.5V5.5Z' }),
+      h('path', { d: 'M8 9h8M8 12.4h5' }))
+    }
+
     // ---------------------------------------------------------------------
     // Feature installation
     // ---------------------------------------------------------------------
@@ -216,6 +274,362 @@ window.__ModuleLoader__.load({
 
     function HiddenArchiveRowButton() {
       return null
+    }
+
+    /**
+     * Locate the objective cell inside a GoalBar without relying on CSS-module
+     * class names. The normal bar renders the glyph, label, objective, and an
+     * optional error span; the glyph contains the only SVG.
+     */
+    function findGoalObjective(bar) {
+      if (bar === null || typeof bar !== 'object') return null
+      const row = bar.firstElementChild
+      if (!row || !row.children) return null
+      const candidates = []
+      for (const child of row.children) {
+        if (child.tagName !== 'SPAN') continue
+        if (child.getAttribute?.('role') === 'alert') continue
+        if (typeof child.querySelector === 'function' && child.querySelector('svg') !== null) continue
+        candidates.push(child)
+      }
+      return candidates.length >= 2 ? candidates[1] : null
+    }
+
+    function isGoalObjectiveTruncated(goal) {
+      return Boolean(goal) && goal.clientWidth > 0 && goal.scrollWidth > goal.clientWidth + 1
+    }
+
+    function goalObjectiveForTarget(target) {
+      if (target === null || typeof target !== 'object' || typeof target.closest !== 'function') return null
+      const bar = target.closest(GOAL_BAR_SELECTOR)
+      if (!bar) return null
+      const objective = findGoalObjective(bar)
+      if (objective === null) return null
+      if (objective === target) return objective
+      return typeof objective.contains === 'function' && objective.contains(target) ? objective : null
+    }
+
+    /** Keep the card within the viewport, preferring below the objective, then above. */
+    function placeGoalTooltip({ anchor, width, height, viewportWidth, viewportHeight }) {
+      const margin = 12
+      const gap = 8
+      const cardWidth = Math.min(width, Math.max(0, viewportWidth - margin * 2))
+      const cardHeight = Math.min(height, Math.max(0, viewportHeight - margin * 2))
+      const belowTop = anchor.bottom + gap
+      const aboveTop = anchor.top - gap - cardHeight
+      const fitsBelow = belowTop + cardHeight <= viewportHeight - margin
+      const fitsAbove = aboveTop >= margin
+      const side = !fitsBelow && fitsAbove ? 'top' : 'bottom'
+      const preferredTop = side === 'top' ? aboveTop : belowTop
+      const maxLeft = Math.max(margin, viewportWidth - margin - cardWidth)
+      const maxTop = Math.max(margin, viewportHeight - margin - cardHeight)
+      return {
+        side,
+        left: Math.min(Math.max(anchor.left, margin), maxLeft),
+        top: Math.min(Math.max(preferredTop, margin), maxTop),
+        width: cardWidth,
+        height: cardHeight,
+      }
+    }
+
+    /**
+     * Attach a hover/focus tooltip to the shipped GoalBar objective. The goal bar
+     * is not slot-addressable, so this decorates its DOM through delegated events
+     * and a body portal, without touching the React tree.
+     */
+    function createGoalTooltip(doc) {
+      const inert = { scan() {}, dispose() {} }
+      if (!doc || typeof doc.addEventListener !== 'function' || typeof doc.createElement !== 'function' || !doc.body) return inert
+      const win = doc.defaultView
+      if (!win || typeof win.addEventListener !== 'function') return inert
+
+      const listeners = []
+      const listen = (target, type, handler, capture = false) => {
+        if (!target || typeof target.addEventListener !== 'function') return
+        target.addEventListener(type, handler, capture)
+        listeners.push(() => target.removeEventListener(type, handler, capture))
+      }
+      const schedule = (fn, ms) => typeof win.setTimeout === 'function' ? win.setTimeout(fn, ms) : setTimeout(fn, ms)
+      const cancel = id => {
+        if (typeof win.clearTimeout === 'function') win.clearTimeout(id)
+        else clearTimeout(id)
+      }
+
+      const tip = doc.createElement('div')
+      tip.setAttribute('class', 'dsh-uit-goal-tip')
+      tip.setAttribute(GOAL_TIP_ATTR, '')
+      tip.setAttribute('id', GOAL_TIP_ID)
+      tip.setAttribute('role', 'tooltip')
+      tip.setAttribute('hidden', '')
+      doc.body.appendChild(tip)
+
+      let disposed = false
+      let observer = null
+      let showTimer = null
+      let hideTimer = null
+      let shownAnchor = null
+      let hoverAnchor = null
+      let focusedAnchor = null
+      let pointerInTip = false
+
+      const cancelShow = () => {
+        if (showTimer !== null) {
+          cancel(showTimer)
+          showTimer = null
+        }
+      }
+      const cancelHide = () => {
+        if (hideTimer !== null) {
+          cancel(hideTimer)
+          hideTimer = null
+        }
+      }
+      const hideNow = () => {
+        cancelShow()
+        cancelHide()
+        shownAnchor = null
+        pointerInTip = false
+        tip.setAttribute('hidden', '')
+        tip.removeAttribute('data-side')
+        tip.style.visibility = ''
+      }
+      const maybeHide = () => {
+        if (disposed) return
+        if (hoverAnchor !== null || focusedAnchor !== null || pointerInTip) return
+        hideNow()
+      }
+      const scheduleHide = (delay) => {
+        cancelHide()
+        if (delay <= 0) {
+          maybeHide()
+          return
+        }
+        hideTimer = schedule(() => {
+          hideTimer = null
+          maybeHide()
+        }, delay)
+      }
+      const showTooltip = (anchor) => {
+        if (disposed || !anchor || anchor.isConnected === false || !isGoalObjectiveTruncated(anchor)) return false
+        const text = anchor.textContent ?? ''
+        if (typeof text !== 'string' || text.trim() === '') return false
+        tip.textContent = text
+        tip.style.visibility = 'hidden'
+        tip.removeAttribute('hidden')
+        const anchorRect = anchor.getBoundingClientRect()
+        const tipRect = tip.getBoundingClientRect()
+        const position = placeGoalTooltip({
+          anchor: anchorRect,
+          width: tipRect.width,
+          height: tipRect.height,
+          viewportWidth: win.innerWidth || 1024,
+          viewportHeight: win.innerHeight || 768,
+        })
+        tip.style.left = position.left + 'px'
+        tip.style.top = position.top + 'px'
+        tip.style.visibility = ''
+        tip.setAttribute('data-side', position.side)
+        shownAnchor = anchor
+        return true
+      }
+      const scheduleShow = (anchor, delay) => {
+        cancelShow()
+        if (delay <= 0) {
+          if (shownAnchor !== null && shownAnchor !== anchor) hideNow()
+          showTooltip(anchor)
+          return
+        }
+        showTimer = schedule(() => {
+          showTimer = null
+          if (disposed) return
+          if (hoverAnchor !== anchor && focusedAnchor !== anchor) return
+          if (shownAnchor !== null && shownAnchor !== anchor) hideNow()
+          showTooltip(anchor)
+        }, delay)
+      }
+
+      const onPointerOver = (event) => {
+        if (event.pointerType === 'touch') return
+        const anchor = goalObjectiveForTarget(event.target)
+        if (anchor === null || hoverAnchor === anchor) return
+        hoverAnchor = anchor
+        pointerInTip = false
+        cancelHide()
+        if (shownAnchor !== null && shownAnchor !== anchor) hideNow()
+        if (shownAnchor === anchor) return
+        scheduleShow(anchor, GOAL_SHOW_DELAY_MS)
+      }
+      const onPointerOut = (event) => {
+        const anchor = goalObjectiveForTarget(event.target)
+        if (anchor === null || hoverAnchor !== anchor) return
+        hoverAnchor = null
+        if (focusedAnchor === anchor) return
+        if (showTimer !== null) {
+          cancelShow()
+          return
+        }
+        if (shownAnchor === anchor) scheduleHide(GOAL_HIDE_DELAY_MS)
+      }
+      const onPointerMove = (event) => {
+        if (shownAnchor === null || hoverAnchor !== null) return
+        if (typeof event.clientX !== 'number' || typeof event.clientY !== 'number') return
+        const rect = tip.getBoundingClientRect()
+        const inside = event.clientX >= rect.left && event.clientX <= rect.right
+          && event.clientY >= rect.top && event.clientY <= rect.bottom
+        if (inside) {
+          pointerInTip = true
+          cancelHide()
+        } else if (pointerInTip) {
+          pointerInTip = false
+          maybeHide()
+        }
+      }
+      const onFocusIn = (event) => {
+        const anchor = goalObjectiveForTarget(event.target)
+        if (anchor === null || anchor !== event.target) return
+        if (typeof anchor.matches === 'function') {
+          try {
+            if (!anchor.matches(':focus-visible')) return
+          } catch {}
+        }
+        focusedAnchor = anchor
+        cancelHide()
+        if (shownAnchor !== null && shownAnchor !== anchor) hideNow()
+        if (shownAnchor === anchor) return
+        scheduleShow(anchor, 0)
+      }
+      const onFocusOut = (event) => {
+        const anchor = goalObjectiveForTarget(event.target)
+        if (anchor === null || focusedAnchor !== anchor) return
+        focusedAnchor = null
+        if (hoverAnchor === anchor) return
+        if (showTimer !== null) cancelShow()
+        if (shownAnchor === anchor) scheduleHide(0)
+      }
+      const onKeyDown = (event) => {
+        if (event.key !== 'Escape') return
+        if (showTimer !== null || shownAnchor !== null) hideNow()
+      }
+      const onScroll = (event) => {
+        if (event && event.target && typeof tip.contains === 'function' && tip.contains(event.target)) return
+        if (showTimer !== null || shownAnchor !== null) hideNow()
+      }
+      const onResize = () => {
+        if (shownAnchor !== null) hideNow()
+        scan()
+      }
+      const onWindowBlur = () => {
+        hoverAnchor = null
+        focusedAnchor = null
+        hideNow()
+      }
+      const onTipPointerOver = () => {
+        pointerInTip = true
+        cancelHide()
+      }
+      const onTipPointerOut = () => {
+        pointerInTip = false
+        maybeHide()
+      }
+
+      const nodeContainsGoalBar = (node) => {
+        if (!node || node.nodeType !== 1) return false
+        if (typeof node.matches === 'function' && node.matches(GOAL_BAR_SELECTOR)) return true
+        return typeof node.querySelector === 'function' && node.querySelector(GOAL_BAR_SELECTOR) !== null
+      }
+      const targetInsideGoalBar = (target) => {
+        if (!target) return false
+        const element = target.nodeType === 1 ? target : target.parentElement
+        return Boolean(element && typeof element.closest === 'function' && element.closest(GOAL_BAR_SELECTOR) !== null)
+      }
+      const mutationIsRelevant = (record) => {
+        if (targetInsideGoalBar(record.target)) return true
+        for (const node of [...(record.addedNodes ?? []), ...(record.removedNodes ?? [])]) {
+          if (nodeContainsGoalBar(node)) return true
+        }
+        return false
+      }
+      const onMutations = (records) => {
+        if (disposed) return
+        for (const record of records ?? []) {
+          if (mutationIsRelevant(record)) {
+            scan()
+            return
+          }
+        }
+      }
+
+      function scan() {
+        if (disposed) return
+        const objectives = new Set()
+        const bars = typeof doc.querySelectorAll === 'function' ? doc.querySelectorAll(GOAL_BAR_SELECTOR) : []
+        for (const bar of bars) {
+          const objective = findGoalObjective(bar)
+          if (objective === null) continue
+          objectives.add(objective)
+          if (isGoalObjectiveTruncated(objective)) {
+            if (!objective.hasAttribute(GOAL_FOCUS_ATTR) && !objective.hasAttribute('tabindex')) {
+              objective.setAttribute('tabindex', '0')
+              objective.setAttribute(GOAL_FOCUS_ATTR, '')
+            }
+          } else if (objective.hasAttribute(GOAL_FOCUS_ATTR)) {
+            if (objective.getAttribute('tabindex') === '0') objective.removeAttribute('tabindex')
+            objective.removeAttribute(GOAL_FOCUS_ATTR)
+          }
+        }
+        for (const marked of typeof doc.querySelectorAll === 'function' ? doc.querySelectorAll('[' + GOAL_FOCUS_ATTR + ']') : []) {
+          if (objectives.has(marked)) continue
+          if (marked.getAttribute('tabindex') === '0') marked.removeAttribute('tabindex')
+          marked.removeAttribute(GOAL_FOCUS_ATTR)
+        }
+        if (shownAnchor !== null) {
+          if (!objectives.has(shownAnchor) || !isGoalObjectiveTruncated(shownAnchor)) hideNow()
+          else if (tip.textContent !== (shownAnchor.textContent ?? '')) showTooltip(shownAnchor)
+        }
+      }
+
+      listen(doc, 'pointerover', onPointerOver, true)
+      listen(doc, 'pointerout', onPointerOut, true)
+      listen(doc, 'pointermove', onPointerMove, true)
+      listen(doc, 'focusin', onFocusIn, true)
+      listen(doc, 'focusout', onFocusOut, true)
+      listen(doc, 'keydown', onKeyDown, true)
+      listen(doc, 'scroll', onScroll, true)
+      listen(win, 'resize', onResize, false)
+      listen(win, 'blur', onWindowBlur, false)
+      listen(tip, 'pointerover', onTipPointerOver)
+      listen(tip, 'pointerout', onTipPointerOut)
+
+      const Observer = win.MutationObserver ?? (typeof MutationObserver === 'function' ? MutationObserver : null)
+      if (Observer) {
+        observer = new Observer(onMutations)
+        observer.observe(doc.body, { childList: true, subtree: true })
+      }
+
+      scan()
+
+      return {
+        scan,
+        dispose() {
+          if (disposed) return
+          disposed = true
+          cancelShow()
+          cancelHide()
+          for (const remove of listeners.splice(0)) remove()
+          observer?.disconnect()
+          observer = null
+          for (const marked of typeof doc.querySelectorAll === 'function' ? doc.querySelectorAll('[' + GOAL_FOCUS_ATTR + ']') : []) {
+            if (marked.getAttribute('tabindex') === '0') marked.removeAttribute('tabindex')
+            marked.removeAttribute(GOAL_FOCUS_ATTR)
+          }
+          hoverAnchor = null
+          focusedAnchor = null
+          shownAnchor = null
+          pointerInTip = false
+          if (tip.parentNode) tip.parentNode.removeChild(tip)
+          else tip.remove?.()
+        },
+      }
     }
 
     const FEATURES = [
@@ -275,6 +689,37 @@ window.__ModuleLoader__.load({
               applyHideMore(document, false)
             }
           }, 'dsh-ui-tweaks: hideMore')
+        },
+      },
+      {
+        id: 'goalTooltip',
+        groupKey: 'group.goal',
+        titleKey: 'feature.goalTooltip.title',
+        descriptionKey: 'feature.goalTooltip.description',
+        defaultEnabled: true,
+        icon: GoalTooltipIcon,
+        setup(ctx, enabled) {
+          ctx.effect(() => {
+            let controller = null
+            const sync = () => {
+              const active = enabled.get() === true
+              if (active && controller === null) {
+                controller = createGoalTooltip(document)
+              } else if (!active && controller !== null) {
+                controller.dispose()
+                controller = null
+              }
+            }
+            sync()
+            const unsubscribe = enabled.subscribe(sync)
+            return () => {
+              unsubscribe()
+              if (controller !== null) {
+                controller.dispose()
+                controller = null
+              }
+            }
+          }, 'dsh-ui-tweaks: goalTooltip')
         },
       },
     ]
@@ -449,9 +894,20 @@ window.__ModuleLoader__.load({
         ARCHIVE_SLOT,
         STYLE_ATTR,
         HIDE_MORE_ATTR,
+        GOAL_BAR_SELECTOR,
+        GOAL_TIP_ATTR,
+        GOAL_FOCUS_ATTR,
+        GOAL_TIP_ID,
+        GOAL_SHOW_DELAY_MS,
+        GOAL_HIDE_DELAY_MS,
         FEATURES,
         booleanRef,
         applyHideMore,
+        findGoalObjective,
+        isGoalObjectiveTruncated,
+        goalObjectiveForTarget,
+        placeGoalTooltip,
+        createGoalTooltip,
         featureEnabled,
         configState,
         configStatus,

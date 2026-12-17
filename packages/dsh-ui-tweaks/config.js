@@ -4,6 +4,7 @@
 export const DEFAULT_CONFIG = Object.freeze({
   hideHoverArchive: true,
   hideMore: false,
+  goalTooltip: true,
 })
 
 /**
@@ -17,5 +18,7 @@ export function defineConfig(z) {
       .description('Hide the archive and unarchive quick buttons on Session row hover while keeping the row menu actions.'),
     hideMore: z.boolean().default(DEFAULT_CONFIG.hideMore).volatile()
       .description('Hide the sidebar More button, including the actions inside its menu.'),
+    goalTooltip: z.boolean().default(DEFAULT_CONFIG.goalTooltip).volatile()
+      .description('Show the full goal objective in a dark tooltip when the goal bar truncates it.'),
   })
 }
