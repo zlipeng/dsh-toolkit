@@ -16,12 +16,12 @@ if (!version || manifest.version !== version) {
 const features = ['dsh-toolkit-pinned-sessions', 'dsh-toolkit-hide-hover-archive', 'dsh-toolkit-opencode-go-header']
 for (const feature of features) {
   const pkg = readJson(`packages/${feature}/package.json`)
-  if (pkg.name !== feature || pkg.version !== version) {
-    console.error(`${feature} is ${pkg.name}@${pkg.version}, expected ${feature}@${version}`)
+  if (pkg.name !== feature) {
+    console.error(`expected package ${feature}, found ${pkg.name}`)
     process.exit(1)
   }
-  if (manifest.dependencies?.[feature] !== version) {
-    console.error(`bundle dependency ${feature} must be exactly ${version}`)
+  if (manifest.dependencies?.[feature] !== pkg.version) {
+    console.error(`bundle dependency ${feature} must be exactly its package version ${pkg.version}`)
     process.exit(1)
   }
   if (pkg.dsh?.bundle !== undefined) {
@@ -30,4 +30,4 @@ for (const feature of features) {
   }
 }
 
-console.log(`dsh-toolkit release ${version}: bundle and ${features.length} feature packages match`)
+console.log(`dsh-toolkit release ${version}: bundle and ${features.length} pinned feature dependencies match`)

@@ -1,6 +1,6 @@
 {
   "name": "@leo.zheng/dsh-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "A bundle of DeepSeek Harness enhancements: a global pinned sessions bar, hiding the hover archive button, and the OpenCode Go session header.",
   "license": "MIT",
@@ -41,7 +41,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "dsh-toolkit-pinned-sessions": "0.1.0",
+    "dsh-toolkit-pinned-sessions": "0.1.1",
     "dsh-toolkit-hide-hover-archive": "0.1.0",
     "dsh-toolkit-opencode-go-header": "0.1.0"
   },

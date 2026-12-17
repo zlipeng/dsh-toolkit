@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
     const NS = 'dshPinnedSessions'
-    const CONFIG_KEY = 'dsh-toolkit#toolkit-pinned-sessions'
+    const CONFIG_KEY = '@leo.zheng/dsh-toolkit#toolkit-pinned-sessions'
     const STORAGE_KEY = 'dsh.pinned-sessions.collapsed'
     const SCROLL_SELECTOR = '[data-sidebar-scrollport]'
     const WORKSPACE_ANCHOR_SELECTOR = '[data-slot="sidebar.workspaces"]'

@@ -14,16 +14,15 @@ const FEATURES = [
   { row: 'toolkit-opencode-go-header', pkg: 'dsh-toolkit-opencode-go-header', dir: 'packages/dsh-toolkit-opencode-go-header', client: false },
 ]
 
-test('the bundle declares the three feature packages at the same version', () => {
+test('the bundle pins each feature package to its declared version', () => {
   const root = readJson('package.json')
   assert.equal(root.name, '@leo.zheng/dsh-toolkit')
   assert.equal(root.dsh.bundle.patch, './cordis.patch.yml')
   assert.deepEqual(Object.keys(root.dependencies).sort(), FEATURES.map(f => f.pkg).sort())
   for (const feature of FEATURES) {
-    assert.equal(root.dependencies[feature.pkg], root.version)
     const pkg = readJson(`${feature.dir}/package.json`)
     assert.equal(pkg.name, feature.pkg)
-    assert.equal(pkg.version, root.version)
+    assert.equal(root.dependencies[feature.pkg], pkg.version)
     assert.equal(pkg.dsh?.bundle, undefined, 'feature packages are not standalone bundles')
     assert.ok(read(`${feature.dir}/README.md`).length > 0)
     assert.ok(fs.existsSync(path.join(ROOT, feature.dir, 'icon.svg')))

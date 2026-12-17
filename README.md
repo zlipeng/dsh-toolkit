@@ -36,7 +36,7 @@ packages/
 cordis.patch.yml     # 套件插入的三条插件行
 ```
 
-没有构建步骤。根目录执行 `npm test` 会运行所有子包的测试。发布时从一个 `v*` 标签统一发布四个包，版本号保持一致。
+没有构建步骤。根目录执行 `npm test` 会运行所有子包的测试。发布时从一个 `v*` 标签发布尚未上线的包；套件版本与子包版本独立，并在 root 的 `dependencies` 中精确锁定每个子包的版本。
 
 许可证：MIT
 
@@ -79,6 +79,6 @@ packages/
 cordis.patch.yml     # The three plugin rows inserted by the bundle
 ```
 
-There is no build step. Run `npm test` in the repository root to run every package's tests. Releases publish all four packages from one `v*` tag with matching versions.
+There is no build step. Run `npm test` in the repository root to run every package's tests. Releases publish any package from one `v*` tag that is not on npm yet. The bundle keeps its own version and pins each feature package's version exactly in its `dependencies`.
 
 License: MIT

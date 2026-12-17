@@ -290,7 +290,7 @@ test('apply registers the controller and row config page under declared slots', 
   assert.deepEqual(plain(calls.unpin), ['session-2'])
 
   const configPage = registrations.find(entry => entry.options.name === 'plugins.row.config')
-  assert.equal(configPage.options.key, 'dsh-toolkit#toolkit-pinned-sessions')
+  assert.equal(configPage.options.key, '@leo.zheng/dsh-toolkit#toolkit-pinned-sessions')
   assert.equal(configPage.options.locale, plugin.internals.NS)
 
   assert.equal(calls.locale.length, 1)
