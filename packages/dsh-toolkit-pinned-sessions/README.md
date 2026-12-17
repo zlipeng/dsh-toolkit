@@ -14,11 +14,7 @@
 - 从置顶栏点击会话时，若所属工作区处于折叠状态，会自动展开该工作区并平滑滚动到该会话行（开启“减少动态效果”时改为即时定位）。按工作区树分组时会先展开祖先工作区；若会话行还被工作区的“展开其余 N 个会话”折叠，会自动点开它直到会话行出现。平铺、搜索、仅显示已归档等没有工作区标题的场景会跳过。
 - 按工作区、按工作区树和平铺视图都会显示；搜索时也保留。
 
-## 配置：隐藏“更多”
-
-在 **Plugins → 置顶会话栏 → 配置** 中打开“隐藏‘更多’按钮”（默认关闭）。
-
-打开后隐藏侧栏导航的“更多”按钮，其菜单里的“浏览更多插件”和“创建你的插件”也会一并不可用。配置保存在 profile 的插件行 `config.hideMore`，浏览器即时同步。
+隐藏悬停归档按钮、隐藏侧栏“更多”按钮及其控制面板由套件的 UI 优化（`toolkit-ui-tweaks`）行提供。
 
 ## 安装
 
@@ -27,7 +23,7 @@
 
 ## 兼容性
 
-针对 DSH 0.3.0-rc.2 Desktop。当前 DSH 在面板导航与工作区之间没有可注册的 slot，所以插件把顶栏渲染到侧栏滚动区的工作区浏览器锚点之前，并隐藏“更多”触发按钮；这些依赖内部 DOM 结构，DSH 升级后可能需要同步调整。卸载或禁用插件会恢复原侧栏。
+针对 DSH 0.3.0-rc.2 Desktop。当前 DSH 在面板导航与工作区之间没有可注册的 slot，所以插件把顶栏渲染到侧栏滚动区的工作区浏览器锚点之前；这些依赖内部 DOM 结构，DSH 升级后可能需要同步调整。卸载或禁用插件会恢复原侧栏。
 
 许可证：MIT
 
@@ -48,11 +44,7 @@ The pinned-sessions feature of `@leo.zheng/dsh-toolkit`. Install `@leo.zheng/dsh
 - Clicking a topbar row also expands its workspace in the list below when that workspace is collapsed, then smoothly scrolls the session row into view (instant when reduced motion is requested). In Workspace tree grouping, collapsed ancestor workspaces are expanded first. If the session is still folded behind the group's “Show more” control, that control is clicked until the session row appears. Flat, search, and archived-only views without a matching workspace heading are skipped.
 - The bar appears in the Workspace, Workspace tree, and In one list grouping modes and stays visible while searching.
 
-### Configuration: hide “More”
-
-Open **Plugins → Pinned sessions bar → Configure** and turn on **Hide the “More” button** (off by default).
-
-This hides the sidebar's “More” button; its “Browse more plugins” and “Create your plugin” actions also become unavailable. The value is saved as `config.hideMore` on the plugin row in the profile and synced to the browser immediately.
+The hide-hover-archive button toggle, the hide-More button toggle, and their control panel live in the toolkit's UI tweaks (`toolkit-ui-tweaks`) row.
 
 ### Install
 
@@ -61,6 +53,6 @@ This hides the sidebar's “More” button; its “Browse more plugins” and �
 
 ### Compatibility
 
-Built for DSH 0.3.0-rc.2 Desktop. DSH currently exposes no slot between the panel navigation and the Workspace section, so the plugin renders the bar inside the sidebar scroll area before the Workspace browser anchor and hides the “More” trigger button. Those depend on internal DOM structure and may need adjustment after a DSH upgrade. Disabling or uninstalling the plugin restores the original sidebar.
+Built for DSH 0.3.0-rc.2 Desktop. DSH currently exposes no slot between the panel navigation and the Workspace section, so the plugin renders the bar inside the sidebar scroll area before the Workspace browser anchor. That depends on internal DOM structure and may need adjustment after a DSH upgrade. Disabling or uninstalling the plugin restores the original sidebar.
 
 License: MIT

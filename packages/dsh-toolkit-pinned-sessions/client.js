@@ -6,12 +6,9 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
     const NS = 'dshPinnedSessions'
-    const CONFIG_KEY = '@leo.zheng/dsh-toolkit#toolkit-pinned-sessions'
     const STORAGE_KEY = 'dsh.pinned-sessions.collapsed'
     const SCROLL_SELECTOR = '[data-sidebar-scrollport]'
     const WORKSPACE_ANCHOR_SELECTOR = '[data-slot="sidebar.workspaces"]'
-    const MORE_SELECTOR = 'nav button[aria-haspopup="menu"]'
-    const HIDDEN_MORE_ATTR = 'data-dsh-pinned-hide-more'
     const STYLE_ATTR = 'data-dsh-toolkit-pinned-sessions-style'
     const WORKSPACE_VIEW_STORAGE_KEY = 'dsh.workspace.view.v5'
     const WORKSPACE_GROUP_BY_TREE = 'workspace-tree'
@@ -33,10 +30,6 @@ window.__ModuleLoader__.load({
       'time.days': '{n}天',
       'time.months': '{n}个月',
       'time.years': '{n}年',
-      'config.summary': '隐藏侧栏的“更多”按钮',
-      'config.hideMore.label': '隐藏“更多”按钮',
-      'config.hideMore.description': '隐藏侧栏导航中的“更多”按钮；其中的“浏览更多插件”与“创建你的插件”也会一并不可用。',
-      'config.saveFailed': '保存失败，请重试。',
     }
 
     const en = {
@@ -56,10 +49,6 @@ window.__ModuleLoader__.load({
       'time.days': '{n}d',
       'time.months': '{n}mo',
       'time.years': '{n}y',
-      'config.summary': 'Hide the sidebar More button',
-      'config.hideMore.label': 'Hide the More button',
-      'config.hideMore.description': 'Hide the More button in the sidebar navigation. Its “Browse more plugins” and “Create your plugin” actions also become unavailable.',
-      'config.saveFailed': 'Could not save. Try again.',
     }
 
     const STYLE = `
@@ -279,88 +268,7 @@ window.__ModuleLoader__.load({
     visibility: visible;
   }
 }
-${HIDDEN_MORE_ATTR_SELECTOR()} {
-  display: none !important;
-}
-.dsh-ps-config {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  padding: 4px 0 12px;
-  color: var(--dsw-alias-label-primary);
-}
-.dsh-ps-config-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-}
-.dsh-ps-config-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.dsh-ps-config-label {
-  font-size: 14px;
-  line-height: 20px;
-}
-.dsh-ps-config-desc {
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
-.dsh-ps-switch {
-  position: relative;
-  flex: none;
-  width: 36px;
-  height: 20px;
-  margin-top: 2px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--dsw-alias-border-l2);
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-.dsh-ps-switch[aria-checked="true"] {
-  background: var(--dsw-alias-state-business-primary);
-}
-.dsh-ps-switch:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.dsh-ps-switch::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-  transition: transform 150ms ease;
-}
-.dsh-ps-switch[aria-checked="true"]::after {
-  transform: translateX(16px);
-}
-.dsh-ps-switch:focus-visible {
-  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
-  outline-offset: 2px;
-}
-.dsh-ps-config-error {
-  margin: 0;
-  color: var(--dsw-alias-state-error-primary);
-  font-size: 12px;
-  line-height: 18px;
-}
 `
-
-    function HIDDEN_MORE_ATTR_SELECTOR() {
-      return '[' + HIDDEN_MORE_ATTR + ']'
-    }
 
     // ---------------------------------------------------------------------
     // Pure data helpers
@@ -489,27 +397,6 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
       if (!anchor || !parent) return { scrollport, anchor: null, mounted: false }
       if (host.parentNode !== parent || host.nextSibling !== anchor) parent.insertBefore(host, anchor)
       return { scrollport, anchor, mounted: host.parentNode === parent }
-    }
-
-    /**
-     * Mark or unmark the sidebar More trigger. Only the top-level sidebar
-     * navigation is addressed, never the Workspace view-options menu.
-     * @param {Element|null} scrollport
-     * @param {boolean} hide
-     * @returns {boolean} whether a trigger is marked after the call
-     */
-    function applyHideMore(scrollport, hide) {
-      if (!scrollport) return false
-      if (hide) {
-        const more = scrollport.querySelector(MORE_SELECTOR)
-        if (more === null) return false
-        more.setAttribute(HIDDEN_MORE_ATTR, '')
-        return true
-      }
-      for (const marked of scrollport.querySelectorAll('[' + HIDDEN_MORE_ATTR + ']')) {
-        marked.removeAttribute(HIDDEN_MORE_ATTR)
-      }
-      return false
     }
 
     // ---------------------------------------------------------------------
@@ -869,7 +756,7 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
     }
 
     function PinnedSessionsController({
-      t, wide, useWorkspaces, useSessions, useSessionStatus, useSessionAccess, useHideMore,
+      t, wide, useWorkspaces, useSessions, useSessionStatus, useSessionAccess,
       openSession, unpinSession,
     }) {
       const pinnedIds = useWorkspaces(snapshot => snapshot.pinnedSessionIds)
@@ -877,7 +764,6 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
       const workspaceItems = useWorkspaces(snapshot => snapshot.items)
       const sessionList = useSessions(snapshot => snapshot)
       const statuses = useSessionStatus(snapshot => snapshot)
-      const hideMore = useHideMore(value => value === true)
       const [collapsed, setCollapsed] = React.useState(readCollapsed)
       const [host, setHost] = React.useState(null)
       const [now, setNow] = React.useState(() => Date.now())
@@ -977,9 +863,7 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
               bodyObserver = new MutationObserver(schedule)
               bodyObserver.observe(doc.body, { childList: true, subtree: true })
             }
-            return
           }
-          applyHideMore(result.scrollport, hideMore)
         }
 
         ensure()
@@ -988,9 +872,8 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
           if (frame !== 0) window.cancelAnimationFrame(frame)
           portObserver?.disconnect()
           bodyObserver?.disconnect()
-          if (scrollport !== null && scrollport.isConnected) applyHideMore(scrollport, false)
         }
-      }, [host, wide, hideMore])
+      }, [host, wide])
 
       if (host === null) return null
       return ReactDOM.createPortal(h(PinnedSessionsBar, {
@@ -1006,62 +889,11 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
       }), host)
     }
 
-    function PluginConfigPage({ view, form, t }) {
-      const [write, setWrite] = React.useState('idle')
-      const [error, setError] = React.useState('')
-
-      if (view === 'summary') return t('config.summary')
-
-      const state = form?.state
-      const checked = state?.value?.hideMore === true
-      const ready = state?.status === 'ready' && state?.writable === true && state?.revision !== undefined
-
-      const toggle = () => {
-        if (!ready || write === 'pending') return
-        setWrite('pending')
-        setError('')
-        Promise.resolve()
-          .then(() => form.mutate(
-            [{ op: 'set', path: ['hideMore'], value: !checked }],
-            state.revision,
-          ))
-          .then((accepted) => {
-            setWrite('idle')
-            if (!accepted) setError(t('config.saveFailed'))
-          }, () => {
-            setWrite('idle')
-            setError(t('config.saveFailed'))
-          })
-      }
-
-      return h('div', { className: 'dsh-ps-config' },
-        h('div', { className: 'dsh-ps-config-row' },
-          h('div', { className: 'dsh-ps-config-copy' },
-            h('div', { className: 'dsh-ps-config-label' }, t('config.hideMore.label')),
-            h('div', { className: 'dsh-ps-config-desc' }, t('config.hideMore.description'))),
-          h('button', {
-            type: 'button',
-            role: 'switch',
-            className: 'dsh-ps-switch',
-            'aria-checked': checked,
-            'aria-label': t('config.hideMore.label'),
-            disabled: !ready || write === 'pending',
-            onClick: toggle,
-          })),
-        error === '' ? null : h('p', { className: 'dsh-ps-config-error', role: 'alert' }, error))
-    }
-
     // ---------------------------------------------------------------------
     // Plugin entry
     // ---------------------------------------------------------------------
 
-    function apply(ctx, config) {
-      const hideMoreRef = config?.hideMore ?? {
-        get: () => false,
-        getSnapshot: () => false,
-        subscribe: () => () => {},
-      }
-
+    function apply(ctx) {
       ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-toolkit-pinned-sessions: dictionaries')
 
       ctx.effect(() => {
@@ -1078,7 +910,6 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
         id: 'pinned-sessions-controller',
         locale: NS,
         inject: () => ({
-          hooks: { hideMore: hideMoreRef },
           openSession: (sessionId) => { ctx.uiWorkspace.openSession(sessionId) },
           unpinSession: (sessionId) => {
             Promise.resolve(ctx.uiWorkspace.unpinSession(sessionId)).catch((error) => {
@@ -1087,12 +918,6 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
           },
         }),
       }, PinnedSessionsController))
-
-      ctx.slots.inject('plugins.row.config', () => ctx.slots.register({
-        name: 'plugins.row.config',
-        key: CONFIG_KEY,
-        locale: NS,
-      }, PluginConfigPage))
     }
 
     return {
@@ -1100,14 +925,11 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
       apply,
       internals: {
         NS,
-        CONFIG_KEY,
-        HIDDEN_MORE_ATTR,
         buildPinnedRows,
         relativeTime,
         timeText,
         mainViewSessionId,
         ensureHost,
-        applyHideMore,
         owningGroupKey,
         workspaceAncestorKeys,
         findWorkspaceGroupRow,
@@ -1116,7 +938,6 @@ ${HIDDEN_MORE_ATTR_SELECTOR()} {
         expandWorkspaceGroupRow,
         revealWorkspaceInSidebar,
         readWorkspaceGroupBy,
-        PluginConfigPage,
       },
     }
   },

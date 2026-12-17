@@ -13,19 +13,23 @@ if (!version || manifest.version !== version) {
   process.exit(1)
 }
 
-const features = ['dsh-toolkit-pinned-sessions', 'dsh-toolkit-hide-hover-archive', 'dsh-toolkit-opencode-go-header']
+const features = [
+  { dir: 'dsh-toolkit-pinned-sessions', name: 'dsh-toolkit-pinned-sessions' },
+  { dir: 'dsh-ui-tweaks', name: '@leo.zheng/dsh-ui-tweaks' },
+  { dir: 'dsh-toolkit-opencode-go-header', name: 'dsh-toolkit-opencode-go-header' },
+]
 for (const feature of features) {
-  const pkg = readJson(`packages/${feature}/package.json`)
-  if (pkg.name !== feature) {
-    console.error(`expected package ${feature}, found ${pkg.name}`)
+  const pkg = readJson(`packages/${feature.dir}/package.json`)
+  if (pkg.name !== feature.name) {
+    console.error(`expected package ${feature.name}, found ${pkg.name}`)
     process.exit(1)
   }
-  if (manifest.dependencies?.[feature] !== pkg.version) {
-    console.error(`bundle dependency ${feature} must be exactly its package version ${pkg.version}`)
+  if (manifest.dependencies?.[feature.name] !== pkg.version) {
+    console.error(`bundle dependency ${feature.name} must be exactly its package version ${pkg.version}`)
     process.exit(1)
   }
   if (pkg.dsh?.bundle !== undefined) {
-    console.error(`${feature} must not be a standalone bundle`)
+    console.error(`${feature.name} must not be a standalone bundle`)
     process.exit(1)
   }
 }

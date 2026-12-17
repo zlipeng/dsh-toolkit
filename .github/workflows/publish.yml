@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           for dir in \
             packages/dsh-toolkit-pinned-sessions \
-            packages/dsh-toolkit-hide-hover-archive \
+            packages/dsh-ui-tweaks \
             packages/dsh-toolkit-opencode-go-header; do
             name="$(node -p "require('./$dir/package.json').name")"
             version="$(node -p "require('./$dir/package.json').version")"
@@ -80,5 +80,6 @@ jobs:
         run: |
           npm deprecate dsh-global-pinned-sessions "Moved to @leo.zheng/dsh-toolkit. Install @leo.zheng/dsh-toolkit instead." || echo "::warning::could not deprecate dsh-global-pinned-sessions"
           npm deprecate dsh-opencode-go-header "Moved to @leo.zheng/dsh-toolkit. Install @leo.zheng/dsh-toolkit instead." || echo "::warning::could not deprecate dsh-opencode-go-header"
+          npm deprecate dsh-toolkit-hide-hover-archive "Moved into @leo.zheng/dsh-toolkit (toolkit-ui-tweaks). Install @leo.zheng/dsh-toolkit instead." || echo "::warning::could not deprecate dsh-toolkit-hide-hover-archive"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

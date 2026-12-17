@@ -49,39 +49,6 @@ function loadPlugin(react) {
   return { plugin, required }
 }
 
-/** Minimal hooks runtime for calling a function component directly. */
-function makeHookReact() {
-  const state = []
-  let cursor = 0
-  return {
-    reset() { cursor = 0 },
-    useState(initial) {
-      const index = cursor++
-      if (!(index in state)) state[index] = typeof initial === 'function' ? initial() : initial
-      const set = (value) => {
-        state[index] = typeof value === 'function' ? value(state[index]) : value
-      }
-      return [state[index], set]
-    },
-    createElement(type, props, ...children) {
-      return { type, props: props ?? {}, children: children.flat() }
-    },
-  }
-}
-
-function findNode(node, predicate) {
-  if (node === null || node === undefined || typeof node !== 'object') return undefined
-  if (Array.isArray(node)) {
-    for (const child of node) {
-      const found = findNode(child, predicate)
-      if (found !== undefined) return found
-    }
-    return undefined
-  }
-  if (predicate(node)) return node
-  return findNode(node.children, predicate)
-}
-
 function applyPlugin(plugin, ctx, config) {
   plugin.apply(ctx, config)
 }
@@ -269,56 +236,38 @@ test('mainViewSessionId climbs from a subagent to its listed ancestor', () => {
   assert.equal(mainViewSessionId({}), undefined)
 })
 
-test('apply registers the controller and row config page under declared slots', () => {
+test('apply registers the pinned sessions controller under its declared slot', () => {
   const { plugin } = loadPlugin()
   const { ctx, calls, registrations } = makeContext()
-  const hideMore = { get: () => false, subscribe: () => () => {} }
-  applyPlugin(plugin, ctx, { hideMore: hideMore })
+  applyPlugin(plugin, ctx)
 
   assert.deepEqual(plain(plugin.inject), ['slots', 'locale', 'uiWorkspace'])
-  assert.deepEqual(plain(calls.injections), ['sidebar.footer.action', 'plugins.row.config'])
-  assert.equal(registrations.length, 2)
+  assert.deepEqual(plain(calls.injections), ['sidebar.footer.action'])
+  assert.equal(registrations.length, 1)
 
   const footer = registrations.find(entry => entry.options.name === 'sidebar.footer.action')
   assert.equal(footer.options.id, 'pinned-sessions-controller')
   assert.equal(footer.options.locale, plugin.internals.NS)
   const injected = footer.options.inject()
-  assert.equal(injected.hooks.hideMore, hideMore)
+  assert.deepEqual(plain(Object.keys(injected)), ['openSession', 'unpinSession'])
   injected.openSession('session-1')
   injected.unpinSession('session-2')
   assert.deepEqual(plain(calls.open), ['session-1'])
   assert.deepEqual(plain(calls.unpin), ['session-2'])
-
-  const configPage = registrations.find(entry => entry.options.name === 'plugins.row.config')
-  assert.equal(configPage.options.key, '@leo.zheng/dsh-toolkit#toolkit-pinned-sessions')
-  assert.equal(configPage.options.locale, plugin.internals.NS)
 
   assert.equal(calls.locale.length, 1)
   assert.equal(calls.locale[0].ns, plugin.internals.NS)
   assert.deepEqual(plain(Object.keys(calls.locale[0].dictionaries.en).sort()), plain(Object.keys(calls.locale[0].dictionaries.zh).sort()))
 })
 
-test('slot injection defers registration until each owner declaration exists', () => {
+test('slot injection defers registration until the owner declaration exists', () => {
   const { plugin } = loadPlugin()
   const { ctx, registrations, deferred } = makeContext({ deferInject: true })
   applyPlugin(plugin, ctx, undefined)
   assert.equal(registrations.length, 0)
-  assert.equal(deferred.length, 2)
+  assert.equal(deferred.length, 1)
   for (const callback of deferred) callback()
-  assert.equal(registrations.length, 2)
-})
-
-test('apply falls back to a non-hiding config reference when no config arrives', () => {
-  const { plugin } = loadPlugin()
-  const { ctx, registrations } = makeContext()
-  applyPlugin(plugin, ctx, undefined)
-  const footer = registrations.find(entry => entry.options.name === 'sidebar.footer.action')
-  const injected = footer.options.inject()
-  assert.equal(injected.hooks.hideMore.get(), false)
-  let notified = 0
-  const unsubscribe = injected.hooks.hideMore.subscribe(() => { notified += 1 })
-  assert.equal(typeof unsubscribe, 'function')
-  assert.equal(notified, 0)
+  assert.equal(registrations.length, 1)
 })
 
 /**
@@ -411,19 +360,6 @@ test('ensureHost reports an absent scrollport or anchor without throwing', () =>
   assert.equal(result.mounted, false)
 })
 
-test('applyHideMore marks only the sidebar More trigger and removes the mark again', () => {
-  const { plugin } = loadPlugin()
-  const { applyHideMore } = plugin.internals
-  const { scrollport, more } = fakeDom()
-
-  assert.equal(applyHideMore(scrollport, true), true)
-  assert.equal(more.hasAttribute('data-dsh-pinned-hide-more'), true)
-  assert.equal(applyHideMore(scrollport, true), true, 'marking is idempotent')
-  assert.equal(applyHideMore(scrollport, false), false)
-  assert.equal(more.hasAttribute('data-dsh-pinned-hide-more'), false)
-  assert.equal(applyHideMore(null, true), false)
-})
-
 test('ensureHost rejects an anchor whose parent is missing', () => {
   const { plugin } = loadPlugin()
   const { ensureHost } = plugin.internals
@@ -432,129 +368,6 @@ test('ensureHost rejects an anchor whose parent is missing', () => {
   const result = ensureHost({ querySelector: () => scrollport }, { parentNode: null })
   assert.equal(result.anchor, null)
   assert.equal(result.mounted, false)
-})
-
-test('the controller pins hideMore to synced config rather than a global setting', async () => {
-  const { plugin } = loadPlugin()
-  const { ctx, registrations } = makeContext()
-  let value = false
-  const subscribers = new Set()
-  const hideMore = {
-    get: () => value,
-    getSnapshot: () => value,
-    subscribe(listener) {
-      subscribers.add(listener)
-      return () => subscribers.delete(listener)
-    },
-  }
-  applyPlugin(plugin, ctx, { hideMore })
-  const footer = registrations.find(entry => entry.options.name === 'sidebar.footer.action')
-  assert.equal(footer.options.inject().hooks.hideMore, hideMore)
-  value = true
-  for (const listener of subscribers) listener()
-  assert.equal(hideMore.get(), true)
-})
-
-test('the config page summary is a one-liner', () => {
-  const react = makeHookReact()
-  const { plugin } = loadPlugin(react)
-  react.reset()
-  const text = plugin.internals.PluginConfigPage({ view: 'summary', form: undefined, t: key => key })
-  assert.equal(text, 'config.summary')
-})
-
-test('the config switch writes hideMore with the current revision and reflects the accepted value', async () => {
-  const react = makeHookReact()
-  const { plugin } = loadPlugin(react)
-  const calls = []
-  let hideMore = false
-  const form = {
-    get state() {
-      return { status: 'ready', writable: true, revision: 7, value: { hideMore } }
-    },
-    mutate(ops, revision) {
-      calls.push({ ops, revision })
-      hideMore = ops[0].value
-      return Promise.resolve(true)
-    },
-  }
-  const render = () => {
-    react.reset()
-    return plugin.internals.PluginConfigPage({ view: 'page', form, t: key => key })
-  }
-
-  let node = render()
-  let toggle = findNode(node, item => item.props.role === 'switch')
-  assert.equal(toggle.props['aria-checked'], false)
-  assert.equal(toggle.props.disabled, false)
-  toggle.props.onClick()
-
-  await new Promise(resolve => setTimeout(resolve, 0))
-  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{
-    ops: [{ op: 'set', path: ['hideMore'], value: true }],
-    revision: 7,
-  }])
-
-  node = render()
-  toggle = findNode(node, item => item.props.role === 'switch')
-  assert.equal(toggle.props['aria-checked'], true)
-  toggle.props.onClick()
-  await new Promise(resolve => setTimeout(resolve, 0))
-  assert.equal(calls[1].ops[0].value, false)
-  assert.equal(calls[1].revision, 7)
-})
-
-test('the config switch is disabled until the form is ready and writable', () => {
-  const react = makeHookReact()
-  const { plugin } = loadPlugin(react)
-  const states = [
-    { status: 'loading', writable: true, revision: 1, value: { hideMore: false } },
-    { status: 'unavailable', writable: true, revision: 1, value: { hideMore: false } },
-    { status: 'ready', writable: false, revision: 1, value: { hideMore: false } },
-    { status: 'ready', writable: true, revision: undefined, value: { hideMore: false } },
-  ]
-  for (const state of states) {
-    react.reset()
-    const node = plugin.internals.PluginConfigPage({
-      view: 'page',
-      form: { state, mutate: () => { throw new Error('must not write a disabled switch') } },
-      t: key => key,
-    })
-    const toggle = findNode(node, item => item.props.role === 'switch')
-    assert.equal(toggle.props.disabled, true)
-  }
-  react.reset()
-  const node = plugin.internals.PluginConfigPage({
-    view: 'page',
-    form: { state: { status: 'ready', writable: true, revision: 1, value: { hideMore: false } } },
-    t: key => key,
-  })
-  assert.equal(findNode(node, item => item.props.role === 'switch').props.disabled, false)
-})
-
-test('a refused or rejected config write leaves the switch value and shows an alert', async () => {
-  const react = makeHookReact()
-  const { plugin } = loadPlugin(react)
-  for (const mutate of [
-    () => Promise.resolve(false),
-    () => Promise.reject(new Error('transport failed')),
-  ]) {
-    const form = {
-      state: { status: 'ready', writable: true, revision: 3, value: { hideMore: false } },
-      mutate,
-    }
-    const render = () => {
-      react.reset()
-      return plugin.internals.PluginConfigPage({ view: 'page', form, t: key => key })
-    }
-    let node = render()
-    findNode(node, item => item.props.role === 'switch').props.onClick()
-    await new Promise(resolve => setTimeout(resolve, 0))
-    node = render()
-    const alert = findNode(node, item => item.props.role === 'alert')
-    assert.ok(alert, 'failure is announced')
-    assert.equal(findNode(node, item => item.props.role === 'switch').props['aria-checked'], false)
-  }
 })
 
 test('owningGroupKey finds the workspace accounting for a session', () => {

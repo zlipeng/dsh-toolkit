@@ -1,13 +1,15 @@
 {
-  "name": "dsh-toolkit-hide-hover-archive",
+  "name": "@leo.zheng/dsh-ui-tweaks",
   "version": "0.1.0",
   "type": "module",
-  "description": "Removes the Session row hover archive button while keeping the action in the row menu.",
+  "description": "UI tweaks for DeepSeek Harness: a sidebar control panel toggling the hidden hover archive button and hidden More button.",
   "license": "MIT",
   "keywords": [
     "dsh",
     "dsh-plugin",
-    "deepseek-harness"
+    "dsh-toolkit",
+    "deepseek-harness",
+    "ui"
   ],
   "engines": {
     "node": ">=22",
@@ -21,6 +23,7 @@
   },
   "files": [
     "index.js",
+    "config.js",
     "client.js",
     "locale/*.json",
     "icon.svg",
@@ -35,6 +38,10 @@
       "platform": "web",
       "immediately": true,
       "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
@@ -45,9 +52,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zlipeng/dsh-toolkit.git",
-    "directory": "packages/dsh-toolkit-hide-hover-archive"
+    "directory": "packages/dsh-ui-tweaks"
   },
-  "homepage": "https://github.com/zlipeng/dsh-toolkit/tree/main/packages/dsh-toolkit-hide-hover-archive#readme",
+  "homepage": "https://github.com/zlipeng/dsh-toolkit/tree/main/packages/dsh-ui-tweaks#readme",
   "bugs": {
     "url": "https://github.com/zlipeng/dsh-toolkit/issues"
   }

@@ -10,7 +10,7 @@ const readJson = relative => JSON.parse(read(relative))
 
 const FEATURES = [
   { row: 'toolkit-pinned-sessions', pkg: 'dsh-toolkit-pinned-sessions', dir: 'packages/dsh-toolkit-pinned-sessions', client: true },
-  { row: 'toolkit-hide-hover-archive', pkg: 'dsh-toolkit-hide-hover-archive', dir: 'packages/dsh-toolkit-hide-hover-archive', client: true },
+  { row: 'toolkit-ui-tweaks', pkg: '@leo.zheng/dsh-ui-tweaks', dir: 'packages/dsh-ui-tweaks', client: true },
   { row: 'toolkit-opencode-go-header', pkg: 'dsh-toolkit-opencode-go-header', dir: 'packages/dsh-toolkit-opencode-go-header', client: false },
 ]
 
@@ -32,7 +32,7 @@ test('the bundle pins each feature package to its declared version', () => {
 test('the bundle patch inserts one independent row per feature', () => {
   const patch = read('cordis.patch.yml')
   for (const feature of FEATURES) {
-    assert.match(patch, new RegExp(`- id: ${feature.row}\\s+name: ${feature.pkg}`))
+    assert.match(patch, new RegExp(`- id: ${feature.row}\\s+name: ['"]?${feature.pkg}['"]?`))
   }
   assert.equal((patch.match(/^ {4}- id:/gm) ?? []).length, FEATURES.length)
 })
