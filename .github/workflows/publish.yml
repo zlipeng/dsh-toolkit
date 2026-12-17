@@ -28,20 +28,33 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Publish the three feature packages with provenance
+      - name: Publish feature packages that are not on npm yet
         run: |
           set -euo pipefail
           for dir in \
             packages/dsh-toolkit-pinned-sessions \
             packages/dsh-toolkit-hide-hover-archive \
             packages/dsh-toolkit-opencode-go-header; do
-            (cd "$dir" && npm publish --provenance --access public)
+            name="$(node -p "require('./$dir/package.json').name")"
+            version="$(node -p "require('./$dir/package.json').version")"
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "already published: $name@$version"
+            else
+              (cd "$dir" && npm publish --provenance --access public)
+            fi
           done
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Publish the toolkit bundle with provenance
-        run: npm publish --provenance --access public
+      - name: Publish the toolkit bundle if it is not on npm yet
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if npm view "dsh-toolkit@$version" version >/dev/null 2>&1; then
+            echo "already published: dsh-toolkit@$version"
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
