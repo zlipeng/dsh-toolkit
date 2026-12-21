@@ -2,7 +2,7 @@
   "name": "@leo.zheng/dsh-toolkit",
   "version": "0.2.0",
   "type": "module",
-  "description": "A bundle of DeepSeek Harness enhancements: a global pinned sessions bar, UI tweaks with a control panel, and the OpenCode Go session header.",
+  "description": "DeepSeek Harness bundle: a cross-workspace pinned-sessions bar, a UI tweaks panel (hide hover archive and More buttons, show full goal text on hover), and the per-conversation OpenCode Go session header.",
   "license": "MIT",
   "author": {
     "name": "zlipeng"
@@ -22,7 +22,8 @@
     "deepseek-harness"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.2"
   },
   "exports": {
     ".": "./index.js",

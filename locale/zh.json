@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH 工具集",
-    "description": "DeepSeek Harness 增强套件：全局置顶会话栏、隐藏悬停归档按钮、OpenCode Go 会话请求头。三个功能独立成行，可在插件页分别开关。"
+    "description": "DeepSeek Harness 增强套件：跨工作区的置顶会话栏；可分别开关隐藏悬停归档按钮、隐藏“更多”按钮与目标全文悬停提示的 UI 优化面板；以及 OpenCode Go 每会话请求头。"
   }
 }
