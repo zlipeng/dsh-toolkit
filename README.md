@@ -1,5 +1,7 @@
 # dsh-toolkit
 
+[![npm version](https://img.shields.io/npm/v/@leo.zheng/dsh-toolkit.svg)](https://www.npmjs.com/package/@leo.zheng/dsh-toolkit) [![MIT license](https://img.shields.io/npm/l/@leo.zheng/dsh-toolkit.svg)](https://github.com/zlipeng/dsh-toolkit/blob/main/LICENSE)
+
 中文 | [English](#english)
 
 一个 DeepSeek Harness 插件套件：将跨工作区置顶会话栏、可开关的界面清理与目标全文悬停提示，以及 OpenCode Go 每会话请求头装进一个包。安装一次 `@leo.zheng/dsh-toolkit`，插件页会出现三条可分别启用或停用的功能行。
