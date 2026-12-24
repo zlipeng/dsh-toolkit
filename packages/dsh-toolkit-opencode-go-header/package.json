@@ -1,6 +1,6 @@
 {
   "name": "dsh-toolkit-opencode-go-header",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Adds the per-conversation x-opencode-session header to OpenCode Go inference requests.",
   "license": "MIT",
@@ -26,7 +26,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.3.0-rc.2 || ^0.4.0-alpha.1"
   },
   "exports": {
     ".": "./index.js",

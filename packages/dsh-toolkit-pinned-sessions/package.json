@@ -1,6 +1,6 @@
 {
   "name": "dsh-toolkit-pinned-sessions",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A collapsible sidebar bar that gathers pinned sessions across workspaces in DeepSeek Harness.",
   "license": "MIT",
   "author": {
@@ -22,7 +22,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.3.0-rc.2 || ^0.4.0-alpha.1"
   },
   "type": "module",
   "exports": {

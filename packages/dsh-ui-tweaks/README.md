@@ -48,7 +48,7 @@ Client 的 `FEATURES` 数组同时驱动面板展示与运行时安装。新增�
 
 ## 兼容性
 
-针对 DSH 0.3.0-rc.2 Desktop。依赖：
+针对 DSH 0.3.x 与 0.4.x Desktop。依赖：
 
 - `dsh-client-ui-sidebar` 的 `sidebar.panellist` 与 `main` 插槽
 - `dsh-client-ui-workspace` 的 `sidebar.workspaces.session.row.action` 插槽中内置的 `archive` 条目（`priority: 0`）
@@ -117,7 +117,7 @@ The panel’s counts, switches, and save states update automatically from `FEATU
 
 ### Compatibility
 
-Built for DSH 0.3.0-rc.2 Desktop. It relies on:
+Built for DSH 0.3.x and 0.4.x Desktop. It relies on:
 
 - the `sidebar.panellist` and `main` slots of `dsh-client-ui-sidebar`
 - the shipped `archive` entry (`priority: 0`) in `sidebar.workspaces.session.row.action` from `dsh-client-ui-workspace`

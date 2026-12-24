@@ -23,7 +23,7 @@
 
 ## 兼容性
 
-针对 DSH 0.3.0-rc.2 Desktop。当前 DSH 在面板导航与工作区之间没有可注册的 slot，所以插件把顶栏渲染到侧栏滚动区的工作区浏览器锚点之前；这些依赖内部 DOM 结构，DSH 升级后可能需要同步调整。卸载或禁用插件会恢复原侧栏。
+针对 DSH 0.3.x 与 0.4.x Desktop。当前 DSH 在面板导航与工作区之间没有可注册的 slot，所以插件把顶栏渲染到侧栏滚动区的工作区浏览器锚点之前；这些依赖内部 DOM 结构，DSH 升级后可能需要同步调整。卸载或禁用插件会恢复原侧栏。
 
 许可证：MIT
 
@@ -53,6 +53,6 @@ The hide-hover-archive button toggle, the hide-More button toggle, and their con
 
 ### Compatibility
 
-Built for DSH 0.3.0-rc.2 Desktop. DSH currently exposes no slot between the panel navigation and the Workspace section, so the plugin renders the bar inside the sidebar scroll area before the Workspace browser anchor. That depends on internal DOM structure and may need adjustment after a DSH upgrade. Disabling or uninstalling the plugin restores the original sidebar.
+Built for DSH 0.3.x and 0.4.x Desktop. DSH currently exposes no slot between the panel navigation and the Workspace section, so the plugin renders the bar inside the sidebar scroll area before the Workspace browser anchor. That depends on internal DOM structure and may need adjustment after a DSH upgrade. Disabling or uninstalling the plugin restores the original sidebar.
 
 License: MIT

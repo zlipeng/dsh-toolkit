@@ -24,7 +24,7 @@
 
 ## 安装
 
-要求 DSH `^0.3.0-rc.2`（0.3.x；已在 0.3.0-rc.4 上验证）。
+要求 DSH `^0.3.0-rc.2 || ^0.4.0-alpha.1`（支持 0.3.x 与 0.4.x）。
 
 - 在 DSH 的 **插件 → 添加插件**（英文界面为 **Plugins → Add plugin**）中填写 `@leo.zheng/dsh-toolkit`。
 - 或者把套件安装到目标 profile：
@@ -108,7 +108,7 @@ A DeepSeek Harness bundle: a cross-workspace pinned-sessions bar, a switchable U
 
 ### Install
 
-Requires DSH `^0.3.0-rc.2` (0.3.x; verified on 0.3.0-rc.4).
+Requires DSH `^0.3.0-rc.2 || ^0.4.0-alpha.1` (supports 0.3.x and 0.4.x).
 
 - In DSH, open **Plugins → Add plugin** and enter `@leo.zheng/dsh-toolkit`.
 - Or install the bundle into a target profile:

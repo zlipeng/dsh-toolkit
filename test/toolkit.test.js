@@ -76,7 +76,7 @@ test('all published manifests have the release fields the catalog and DSH need',
     const pkg = readJson(file)
     assert.equal(pkg.repository?.url, 'git+https://github.com/zlipeng/dsh-toolkit.git', `${file} repository`)
     if (dir !== '.') assert.equal(pkg.repository?.directory, dir, `${file} repository.directory`)
-    assert.equal(pkg.engines?.dsh, '^0.3.0-rc.2', `${file} DSH compatibility`)
+    assert.equal(pkg.engines?.dsh, '^0.3.0-rc.2 || ^0.4.0-alpha.1', `${file} DSH compatibility`)
     assert.ok(pkg.engines?.node, `${file} Node compatibility`)
     assert.ok(pkg.exports?.['.'], `${file} exports the main entry`)
     for (const hook of installHooks) assert.equal(pkg.scripts?.[hook], undefined, `${file} has no ${hook} hook`)
